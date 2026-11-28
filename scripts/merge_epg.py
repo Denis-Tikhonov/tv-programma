@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -193,17 +194,40 @@ def write_xmltv(path_gz: Path, channels: dict, programmes: list) -> None:
     tmp.unlink(missing_ok=True)
 
 
-def merge(base_gz: Path, extra_gz: Path, out_gz: Path, days: int) -> dict:
+def load_enabled_ids(registry_path: Path) -> set[str] | None:
+    """None = no filter (empty registry). Set = only these ids."""
+    if not registry_path.exists():
+        print(f"No {registry_path}, merge ALL channels")
+        return None
+    with open(registry_path, encoding='utf-8') as f:
+        data = json.load(f)
+    channels = data.get('channels') or []
+    if not channels:
+        print(f"{registry_path} empty, merge ALL channels")
+        return None
+    enabled = {c['id'] for c in channels if c.get('id') and c.get('enabled', True)}
+    disabled = sum(1 for c in channels if c.get('id') and not c.get('enabled', True))
+    print(f"Registry {registry_path}: enabled={len(enabled)} disabled={disabled}")
+    return enabled
+
+
+def merge(base_gz: Path, extra_gz: Path, out_gz: Path, days: int, allow_ids: set[str] | None = None) -> dict:
     range_start, range_end = day_range(days)
     print(f"Range days={days}: {range_start.isoformat()} .. {range_end.isoformat()}")
 
     print(f"Loading base {base_gz} ...")
     ch_base, pr_base = load_base(base_gz, range_start, range_end)
+    if allow_ids is not None:
+        ch_base = {k: v for k, v in ch_base.items() if k in allow_ids}
+        pr_base = [p for p in pr_base if p['channel'] in allow_ids]
     print(f"  base channels={len(ch_base)} programmes={len(pr_base)}")
 
     existing = set(ch_base.keys())
     print(f"Loading extra {extra_gz} (new channels only) ...")
     ch_extra, pr_extra = load_extra_new_channels(extra_gz, range_start, range_end, existing)
+    if allow_ids is not None:
+        ch_extra = {k: v for k, v in ch_extra.items() if k in allow_ids}
+        pr_extra = [p for p in pr_extra if p['channel'] in allow_ids]
     print(f"  extra new channels={len(ch_extra)} programmes={len(pr_extra)}")
 
     channels = {**ch_base, **ch_extra}
@@ -223,6 +247,7 @@ def main():
     base = Path(sys.argv[1] if len(sys.argv) > 1 else 'epg/1lot.xml.gz')
     extra = Path(sys.argv[2] if len(sys.argv) > 2 else 'epg/gabbarit.xml.gz')
     out = Path(sys.argv[3] if len(sys.argv) > 3 else 'epg/merged.xml.gz')
+    registry = Path(sys.argv[4] if len(sys.argv) > 4 else 'epg/channels.json')
 
     if not base.exists():
         print(f"Missing base: {base}", file=sys.stderr)
@@ -231,15 +256,19 @@ def main():
         print(f"Missing extra: {extra}", file=sys.stderr)
         sys.exit(1)
 
-    stats = merge(base, extra, out, days=7)
+    allow_ids = load_enabled_ids(registry)
+
+    stats = merge(base, extra, out, days=7, allow_ids=allow_ids)
     if stats['size'] > MAX_GZ_BYTES:
         print(f"Size {stats['size']/1e6:.1f} MB > {MAX_GZ_BYTES/1e6:.0f} MB — retry with 3 days")
-        stats = merge(base, extra, out, days=3)
+        stats = merge(base, extra, out, days=3, allow_ids=allow_ids)
 
     meta = out.with_suffix('.meta.txt')
+    en = len(allow_ids) if allow_ids is not None else 'all'
     meta.write_text(
         f"days={stats['days']}\nchannels={stats['channels']}\n"
-        f"programmes={stats['programmes']}\nsize_bytes={stats['size']}\n",
+        f"programmes={stats['programmes']}\nsize_bytes={stats['size']}\n"
+        f"registry_enabled={en}\n",
         encoding='utf-8',
     )
     print('Done.')
