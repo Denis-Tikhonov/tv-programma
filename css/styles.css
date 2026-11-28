@@ -673,3 +673,69 @@ html, body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Header actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.header-fav {
+  color: #6b7280;
+  font-size: 20px;
+}
+.header-fav.active {
+  color: #eab308;
+}
+.header-fav.hidden,
+.channels-filter-bar.hidden,
+.btn-icon.hidden {
+  display: none !important;
+}
+
+.setting-row-left {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+/* Font huge */
+#app.font-huge {
+  font-size: 19px;
+}
+#app.font-huge .header h1 { font-size: 20px; }
+#app.font-huge .list-item .name { font-size: 18px; }
+#app.font-huge .prog-card .title { font-size: 19px; }
+#app.font-huge .prog-card .desc { font-size: 16px; }
+#app.font-huge .prog-card .time { font-size: 15px; }
+#app.font-huge .ch-meta { font-size: 15px; }
+#app.font-huge .source-card .name { font-size: 17px; }
+#app.font-huge .btn { font-size: 16px; }
+#app.font-huge .search-input-wrap input { font-size: 17px; }
+
+/* Programme meta two lines */
+.programmes-header .ch-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.programmes-header .ch-meta-count {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+.programmes-header .ch-meta-period {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* Sources storage two lines */
+.storage-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.storage-actions {
+  width: 100%;
+  justify-content: flex-start;
+}

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.4.4';
+const APP_VERSION = '1.4.5';
 
 const PRESET_SOURCES = [
   {
@@ -49,13 +49,14 @@ const App = {
       this.channels = await DB.getChannels(this.activeSourceId);
       this.progCounts = await DB.getChannelProgCounts();
       if (this.channels.length) {
-        UI.showView('channels');
         this.showChannelsList();
       } else {
         UI.showView('home');
+        this.updateHeaderForView('home');
       }
     } else {
       UI.showView('home');
+      this.updateHeaderForView('home');
     }
 
     this.bindEvents();
@@ -75,8 +76,10 @@ const App = {
           this.showChannelsList();
         } else if (view === 'search') {
           UI.showView('search');
+          this.updateHeaderForView('search');
         } else if (view === 'sources') {
           UI.showView('sources');
+          this.updateHeaderForView('sources');
           this.renderSourcesList();
         }
       };
@@ -89,31 +92,48 @@ const App = {
     };
 
     document.getElementById('btn-font-size').onclick = () => {
-      const next = document.getElementById('app').classList.contains('font-large') ? 'normal' : 'large';
+      const appEl = document.getElementById('app');
+      let next = 'normal';
+      if (appEl.classList.contains('font-huge')) next = 'normal';
+      else if (appEl.classList.contains('font-large')) next = 'huge';
+      else next = 'large';
       this.applyFontSize(next);
       localStorage.setItem('fontSize', next);
     };
 
     document.getElementById('btn-go-sources').onclick = () => {
       UI.showView('sources');
+      this.updateHeaderForView('sources');
       this.renderSourcesList();
     };
 
     document.getElementById('btn-search').onclick = () => {
-      UI.showView('search');
-      document.getElementById('search-input').focus();
+      if (UI.currentView === 'channels') {
+        const bar = document.getElementById('channels-toolbar');
+        const hidden = bar.classList.toggle('hidden');
+        if (!hidden) {
+          const inp = document.getElementById('filter-channels');
+          inp.focus();
+        } else {
+          // keep filter text but user can clear; optional: don't clear
+        }
+      } else {
+        UI.showView('search');
+        this.updateHeaderForView('search');
+        document.getElementById('search-input').focus();
+      }
+    };
+
+    document.getElementById('btn-header-fav').onclick = () => {
+      UI.favoritesOnly = !UI.favoritesOnly;
+      this.updateHeaderFav();
+      this.showChannelsList(false);
     };
 
     document.getElementById('filter-channels').oninput = Utils.debounce((e) => {
       UI.channelFilter = e.target.value;
       this.showChannelsList(false);
     }, 200);
-
-    document.getElementById('btn-fav-only').onclick = () => {
-      UI.favoritesOnly = !UI.favoritesOnly;
-      document.getElementById('btn-fav-only').textContent = UI.favoritesOnly ? '★ Все' : '★ Избранные';
-      this.showChannelsList(false);
-    };
 
     document.getElementById('channels-list').onclick = async (e) => {
       const favBtn = e.target.closest('.fav');
@@ -177,7 +197,6 @@ const App = {
         UI.channelFilter = this.channelsReturnState.filter || '';
         const filterEl = document.getElementById('filter-channels');
         if (filterEl) filterEl.value = UI.channelFilter;
-        document.getElementById('btn-fav-only').textContent = UI.favoritesOnly ? '★ Все' : '★ Избранные';
         this.showChannelsList();
         return;
       }
@@ -457,6 +476,7 @@ const App = {
       UI.hideLoading();
       // showView AFTER title with channel — must not overwrite header
       UI.showView('programmes', 'Программа · ' + name);
+      this.updateHeaderForView('programmes');
       UI.renderProgrammes(programmes, name);
     } catch (e) {
       UI.hideLoading();
@@ -467,17 +487,40 @@ const App = {
   applyFontSize(mode) {
     const appEl = document.getElementById('app');
     const btn = document.getElementById('btn-font-size');
-    if (mode === 'large') {
+    appEl.classList.remove('font-large', 'font-huge');
+    if (mode === 'huge') {
+      appEl.classList.add('font-huge');
+      if (btn) btn.textContent = 'Огромный';
+    } else if (mode === 'large') {
       appEl.classList.add('font-large');
       if (btn) btn.textContent = 'Крупный';
     } else {
-      appEl.classList.remove('font-large');
       if (btn) btn.textContent = 'Обычный';
+    }
+  },
+
+  updateHeaderFav() {
+    const btn = document.getElementById('btn-header-fav');
+    if (!btn) return;
+    btn.classList.toggle('active', !!UI.favoritesOnly);
+  },
+
+  updateHeaderForView(view) {
+    const fav = document.getElementById('btn-header-fav');
+    if (view === 'channels') {
+      fav.classList.remove('hidden');
+      this.updateHeaderFav();
+    } else {
+      fav.classList.add('hidden');
+      // hide channel filter when leaving channels
+      const bar = document.getElementById('channels-toolbar');
+      if (bar) bar.classList.add('hidden');
     }
   },
 
   showChannelsList(switchView = true) {
     if (switchView) UI.showView('channels');
+    this.updateHeaderForView('channels');
     UI.renderChannels(
       this.channels,
       this.favorites,
@@ -535,7 +578,7 @@ const App = {
       return;
     }
 
-    this.searchHistory = [q, ...this.searchHistory.filter(x => x !== q)].slice(0, 10);
+    this.searchHistory = [q, ...this.searchHistory.filter(x => x !== q)].slice(0, 3);
     await DB.setMeta('searchHistory', this.searchHistory);
     UI.renderSearchHistory(this.searchHistory);
 

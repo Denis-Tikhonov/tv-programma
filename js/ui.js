@@ -13,7 +13,7 @@ const UI = {
       home: 'ТВ программа',
       channels: 'Каналы',
       programmes: 'Программа',
-      search: 'Поиск',
+      search: 'Глобальный поиск',
       sources: 'Источники EPG',
       'source-channels': 'Каналы источника'
     };
@@ -186,16 +186,18 @@ const UI = {
       period = a === b ? a : (a + ' – ' + b);
     }
 
-    const meta = programmes.length
-      ? (programmes.length + ' передач' + (period ? ' · ' + period : ''))
-      : 'Нет передач';
+    const countLine = programmes.length ? (programmes.length + ' передач') : 'Нет передач';
+    const periodLine = period || '';
 
     const header = document.getElementById('programmes-header');
     header.innerHTML = `
       <div class="ph-top">
         <button type="button" class="btn small ph-back" id="btn-back-channels" aria-label="Назад">←</button>
         <div class="ph-titles">
-          <div class="ch-meta">${meta}</div>
+          <div class="ch-meta-lines">
+            <div class="ch-meta-count">${countLine}</div>
+            ${periodLine ? `<div class="ch-meta-period">${periodLine}</div>` : ''}
+          </div>
         </div>
         <button type="button" class="btn small ph-now" id="btn-scroll-now">Сейчас</button>
       </div>

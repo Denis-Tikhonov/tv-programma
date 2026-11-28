@@ -165,18 +165,20 @@ const DB = {
 
   async searchProgrammes(query) {
     const db = await this.open();
-    const q = query.toLowerCase().trim();
-    if (!q) return [];
+    const words = query.toLowerCase().trim().split(/\s+/).filter(w => w.length >= 2);
+    if (!words.length) return [];
     return new Promise((resolve) => {
       const tx = db.transaction('programmes', 'readonly');
       const req = tx.objectStore('programmes').getAll();
       req.onsuccess = () => {
         const results = (req.result || []).filter(p => {
-          const title = (p.title || '').toLowerCase();
-          const desc = (p.desc || '').toLowerCase();
-          const cat = (p.category || '').toLowerCase();
-          const ch = (p.channelName || '').toLowerCase();
-          return title.includes(q) || desc.includes(q) || cat.includes(q) || ch.includes(q);
+          const hay = [
+            p.title || '',
+            p.desc || '',
+            p.category || '',
+            p.channelName || ''
+          ].join(' ').toLowerCase();
+          return words.every(w => hay.includes(w));
         }).sort((a, b) => a.start - b.start);
         resolve(results);
       };
