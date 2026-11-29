@@ -28,3 +28,9 @@ python3 scripts/edit_channels.py epg/channels.json
 
 После правок: `git add epg/channels.json && git commit && git push`  
 либо дождитесь следующего Run workflow — merge уже с вашими маркерами.
+
+## Порядок в JSON
+
+Каналы всегда в порядке: **сначала enabled=true (ON), затем enabled=false (OFF)**.
+
+В редакторе: **`f`** — к началу блока OFF, **`b`** — в начало (ON).

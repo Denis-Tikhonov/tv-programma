@@ -93,9 +93,14 @@ def merge_from_sources(registry: dict, extracted: dict[str, dict]) -> tuple[int,
                 "enabled": True,  # new channels default ON
             }
             new_n += 1
-    # stable sort by name
-    channels = sorted(by_id.values(), key=lambda c: ((c.get("names") or [c["id"]])[0].lower(), c["id"]))
-    registry["channels"] = channels
+    # ON first, then OFF; within block by name
+    def sort_key(c):
+        names = c.get("names") or [c["id"]]
+        return ((names[0] or c["id"]).lower(), c["id"])
+
+    on = sorted((c for c in by_id.values() if c.get("enabled", True)), key=sort_key)
+    off = sorted((c for c in by_id.values() if not c.get("enabled", True)), key=sort_key)
+    registry["channels"] = on + off
     registry["version"] = registry.get("version") or 1
     return new_n, upd_n
 
