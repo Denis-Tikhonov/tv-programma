@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-28T19:07:09Z",
+  "updated_at": "2026-11-29T15:23:34Z",
   "channels": [
     {
       "id": "#КтоКуда",
@@ -44178,6 +44178,17 @@
       "id": "Setanta Sports 3 Georgia",
       "names": [
         "Setanta Sports 3 Georgia"
+      ],
+      "icon": null,
+      "sources": [
+        "gabbarit"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Setanta Sports Moldova HD",
+      "names": [
+        "Setanta Sports Moldova HD"
       ],
       "icon": null,
       "sources": [
