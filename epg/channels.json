@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-30T18:54:48Z",
+  "updated_at": "2026-12-02T01:54:21Z",
   "channels": [
     {
       "id": "#КтоКуда",
@@ -65185,6 +65185,17 @@
       "enabled": true
     },
     {
+      "id": "Киножелезо",
+      "names": [
+        "Киножелезо"
+      ],
+      "icon": null,
+      "sources": [
+        "gabbarit"
+      ],
+      "enabled": true
+    },
+    {
       "id": "Кинозал! VHS HD",
       "names": [
         "Кинозал! VHS HD"
@@ -65243,6 +65254,17 @@
       "id": "Кинокульт",
       "names": [
         "Кинокульт"
+      ],
+      "icon": null,
+      "sources": [
+        "gabbarit"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Кинолаффка",
+      "names": [
+        "Кинолаффка"
       ],
       "icon": null,
       "sources": [
