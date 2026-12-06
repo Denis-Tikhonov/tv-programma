@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-05T15:27:27Z",
+  "updated_at": "2026-12-06T15:29:06Z",
   "channels": [
     {
       "id": "#КтоКуда",
@@ -65232,6 +65232,17 @@
       "id": "Киноклуб",
       "names": [
         "Киноклуб"
+      ],
+      "icon": null,
+      "sources": [
+        "gabbarit"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Кинокнига",
+      "names": [
+        "Кинокнига"
       ],
       "icon": null,
       "sources": [
