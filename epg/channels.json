@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-08T17:59:30Z",
+  "updated_at": "2026-12-09T20:27:48Z",
   "channels": [
     {
       "id": "#КтоКуда",
@@ -58291,6 +58291,17 @@
       "id": "velillatvearth",
       "names": [
         "velillatvearth"
+      ],
+      "icon": null,
+      "sources": [
+        "1lot"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "velillatvfriends",
+      "names": [
+        "velillatvfriends"
       ],
       "icon": null,
       "sources": [

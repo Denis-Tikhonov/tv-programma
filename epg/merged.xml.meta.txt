@@ -1,5 +1,5 @@
 days=3
-channels=6919
-programmes=607133
-size_bytes=52015764
-registry_enabled=6923
+channels=6908
+programmes=613671
+size_bytes=48694630
+registry_enabled=6924
