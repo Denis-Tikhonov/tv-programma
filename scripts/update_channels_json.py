@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Update epg/channels.json from XMLTV .gz sources. New channels → enabled=true."""
+"""Update epg/channels.json from XMLTV sources + optional filter file.
+New channels → enabled=true. Existing enabled preserved.
+Filter tvg-ids force-enable listed ids (and create stubs if needed).
+"""
 from __future__ import annotations
 
 import gzip
@@ -11,7 +14,6 @@ from pathlib import Path
 
 
 def extract_channels(path: Path, source_tag: str) -> dict[str, dict]:
-    """channel id -> {id, names, icon, sources}"""
     found: dict[str, dict] = {}
     if not path.exists():
         print(f"Skip missing: {path}", file=sys.stderr)
@@ -42,6 +44,22 @@ def extract_channels(path: Path, source_tag: str) -> dict[str, dict]:
     return found
 
 
+def parse_filter_ids(path: Path) -> dict[str, str]:
+    """tvg-id -> name from filter file (only rows with id)."""
+    out: dict[str, str] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or line.startswith("###") or "|" not in line:
+            continue
+        name, tid = line.split("|", 1)
+        name, tid = name.strip(), tid.strip()
+        if tid:
+            out[tid] = name or tid
+    return out
+
+
 def load_registry(path: Path) -> dict:
     if path.exists():
         with open(path, encoding="utf-8") as f:
@@ -60,64 +78,24 @@ def save_registry(path: Path, data: dict) -> None:
         f.write("\n")
 
 
-def merge_from_sources(registry: dict, extracted: dict[str, dict]) -> tuple[int, int]:
-    """Returns (new_count, updated_count). Preserves enabled for existing ids."""
-    by_id = {c["id"]: c for c in registry.get("channels", []) if c.get("id")}
-    new_n = upd_n = 0
-    for cid, info in extracted.items():
-        if cid in by_id:
-            old = by_id[cid]
-            # merge names
-            names = list(old.get("names") or [])
-            for n in info.get("names") or []:
-                if n and n not in names:
-                    names.append(n)
-            old["names"] = names
-            srcs = list(old.get("sources") or [])
-            for s in info.get("sources") or []:
-                if s not in srcs:
-                    srcs.append(s)
-            old["sources"] = srcs
-            if info.get("icon") and not old.get("icon"):
-                old["icon"] = info["icon"]
-            # enabled preserved
-            if "enabled" not in old:
-                old["enabled"] = True
-            upd_n += 1
-        else:
-            by_id[cid] = {
-                "id": cid,
-                "names": info.get("names") or [cid],
-                "icon": info.get("icon"),
-                "sources": list(info.get("sources") or []),
-                "enabled": True,  # new channels default ON
-            }
-            new_n += 1
-    # ON first, then OFF; within block by name
-    def sort_key(c):
-        names = c.get("names") or [c["id"]]
-        return ((names[0] or c["id"]).lower(), c["id"])
-
-    on = sorted((c for c in by_id.values() if c.get("enabled", True)), key=sort_key)
-    off = sorted((c for c in by_id.values() if not c.get("enabled", True)), key=sort_key)
-    registry["channels"] = on + off
-    registry["version"] = registry.get("version") or 1
-    return new_n, upd_n
-
-
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    args = [a for a in sys.argv[1:] if a != "--strict-filter"]
+    root = Path(args[0] if args else ".")
     reg_path = root / "epg" / "channels.json"
-    lot = root / "epg" / "1lot.xml.gz"
-    gab = root / "epg" / "gabbarit.xml.gz"
+    filter_path = root / "epg" / "channels-filter.txt"
+
+    sources = [
+        (root / "epg" / "1lot.xml.gz", "1lot"),
+        (root / "epg" / "epgone.xml.gz", "epgone"),
+        (root / "epg" / "stream4k.xml.gz", "stream4k"),
+    ]
 
     print("Updating channels.json ...")
     extracted: dict[str, dict] = {}
-    for path, tag in ((lot, "1lot"), (gab, "gabbarit")):
+    for path, tag in sources:
         part = extract_channels(path, tag)
         for cid, info in part.items():
             if cid in extracted:
-                # merge sources/names
                 for n in info["names"]:
                     if n not in extracted[cid]["names"]:
                         extracted[cid]["names"].append(n)
@@ -130,13 +108,70 @@ def main():
                 extracted[cid] = info
 
     reg = load_registry(reg_path)
-    before = len(reg.get("channels") or [])
-    new_n, upd_n = merge_from_sources(reg, extracted)
+    by_id = {c["id"]: c for c in reg.get("channels", []) if c.get("id")}
+    new_n = upd_n = 0
+
+    for cid, info in extracted.items():
+        if cid in by_id:
+            old = by_id[cid]
+            names = list(old.get("names") or [])
+            for n in info.get("names") or []:
+                if n and n not in names:
+                    names.append(n)
+            old["names"] = names
+            srcs = list(old.get("sources") or [])
+            for s in info.get("sources") or []:
+                if s not in srcs:
+                    srcs.append(s)
+            old["sources"] = srcs
+            if info.get("icon") and not old.get("icon"):
+                old["icon"] = info["icon"]
+            if "enabled" not in old:
+                old["enabled"] = True
+            upd_n += 1
+        else:
+            by_id[cid] = {
+                "id": cid,
+                "names": info.get("names") or [cid],
+                "icon": info.get("icon"),
+                "sources": list(info.get("sources") or []),
+                "enabled": True,
+            }
+            new_n += 1
+
+    # Filter: ensure listed tvg-ids exist; mark enabled true for filter ids present in EPG
+    # Optionally disable channels not in filter if filter is non-empty (strict mode via env-like flag)
+    filter_ids = parse_filter_ids(filter_path)
+    strict = "--strict-filter" in sys.argv
+    if filter_ids:
+        print(f"Filter ids: {len(filter_ids)}")
+        for tid, name in filter_ids.items():
+            if tid in by_id:
+                by_id[tid]["enabled"] = True
+                names = list(by_id[tid].get("names") or [])
+                if name and name not in names:
+                    names.insert(0, name)
+                    by_id[tid]["names"] = names
+            # do not create stub channels without EPG data
+        if strict:
+            keep = set(filter_ids.keys())
+            for cid, ch in by_id.items():
+                if cid not in keep:
+                    ch["enabled"] = False
+            print("Strict filter: disabled channels not in filter file")
+
+    def sort_key(c):
+        names = c.get("names") or [c["id"]]
+        return ((names[0] or c["id"]).lower(), c["id"])
+
+    on = sorted((c for c in by_id.values() if c.get("enabled", True)), key=sort_key)
+    off = sorted((c for c in by_id.values() if not c.get("enabled", True)), key=sort_key)
+    reg["channels"] = on + off
+    reg["version"] = reg.get("version") or 1
     save_registry(reg_path, reg)
-    on = sum(1 for c in reg["channels"] if c.get("enabled", True))
-    off = len(reg["channels"]) - on
-    print(f"Registry: was {before}, now {len(reg['channels'])} (new={new_n}, touched={upd_n})")
-    print(f"  enabled={on} disabled={off}")
+
+    en = sum(1 for c in reg["channels"] if c.get("enabled", True))
+    print(f"Registry: new={new_n} updated={upd_n} total={len(reg['channels'])} enabled={en}")
     print(f"Wrote {reg_path}")
 
 

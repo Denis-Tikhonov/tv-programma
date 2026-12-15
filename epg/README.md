@@ -1,36 +1,35 @@
-# EPG и реестр каналов
+# EPG (v1.5 — три источника + фильтр)
+
+## Источники (приоритет при merge)
+
+1. `1lot.xml.gz` — https://1lot.tv/epg/epg.xml.gz  
+2. `epgone.xml.gz` — http://cdn.epg.one/epg.xml.gz  
+3. `stream4k.xml.gz` — http://epg.stream4k.biz:9080/public/epg.xml.gz  
+
+Канал с тем же `id` берётся у источника с **более высоким** приоритетом.
+
+## Фильтр
+
+`channels-filter.txt` — формат `Название | tvg-id` (вариант A из плейлистов).
+
+- Строки **с tvg-id** задают allow-list id.  
+- Workflow с `--strict-filter`: в `channels.json` **enabled=true** только id из фильтра (остальные off).  
+- Merge берёт только `enabled: true` из `channels.json`.
 
 ## Файлы
 
 | Файл | Назначение |
 |------|------------|
-| `1lot.xml.gz` | Сырой EPG (workflow) |
-| `gabbarit.xml.gz` | Сырой EPG (workflow) |
-| `merged.xml.gz` | Объединённый EPG для приложения |
-| `channels.json` | Реестр каналов: `enabled` on/off |
-| `merged.meta.txt` | Статистика последней сборки |
+| `channels-filter.txt` | Эталон из плейлистов |
+| `channels.json` | on/off + метаданные (кураторство) |
+| `merged.xml.gz` | Итог для приложения |
+| `*.xml.gz` сырые | Отладка / запасные пресеты в UI |
 
-## `channels.json`
-
-- **Один** общий список (не по архивам).
-- Новые каналы из исходников при обновлении workflow → `"enabled": true`.
-- Уже известные id → `enabled` **не сбрасывается**.
-- Merge включает только `enabled: true`.
-
-## Локальный редактор
+## Локально
 
 ```bash
-# из корня репозитория
+python3 scripts/update_channels_json.py . --strict-filter
 python3 scripts/edit_channels.py epg/channels.json
+python3 scripts/merge_epg.py epg/merged.xml.gz epg/channels.json epg/channels-filter.txt \
+  epg/1lot.xml.gz epg/epgone.xml.gz epg/stream4k.xml.gz
 ```
-
-Команды в редакторе: см. подсказку при запуске (`h`).
-
-После правок: `git add epg/channels.json && git commit && git push`  
-либо дождитесь следующего Run workflow — merge уже с вашими маркерами.
-
-## Порядок в JSON
-
-Каналы всегда в порядке: **сначала enabled=true (ON), затем enabled=false (OFF)**.
-
-В редакторе: **`f`** — к началу блока OFF, **`b`** — в начало (ON).

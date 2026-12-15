@@ -1,9 +1,9 @@
-const APP_VERSION = '1.4.5';
+const APP_VERSION = '1.5.0';
 
 const PRESET_SOURCES = [
   {
     id: 'preset-merged',
-    name: 'Основной (1lot + gabbarit)',
+    name: 'Основной (1lot + epg.one + stream4k)',
     url: './epg/merged.xml.gz',
     isPreset: true
   },
@@ -14,9 +14,15 @@ const PRESET_SOURCES = [
     isPreset: true
   },
   {
-    id: 'preset-gabbarit',
-    name: 'gabbarit (сырой, тяжёлый)',
-    url: './epg/gabbarit.xml.gz',
+    id: 'preset-epgone',
+    name: 'epg.one (сырой)',
+    url: './epg/epgone.xml.gz',
+    isPreset: true
+  },
+  {
+    id: 'preset-stream4k',
+    name: 'stream4k (сырой)',
+    url: './epg/stream4k.xml.gz',
     isPreset: true
   }
 ];

@@ -1,4 +1,4 @@
-const CACHE = 'tv-programma-v1.4.5';
+const CACHE = 'tv-programma-v1.5.0';
 const ASSETS = [
   './',
   './index.html',

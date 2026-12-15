@@ -28,25 +28,42 @@ jobs:
             "https://1lot.tv/epg/epg.xml.gz"
           ls -lh epg/1lot.xml.gz
 
-      - name: Download gabbarit EPG
+      - name: Download epg.one EPG
         run: |
-          echo "Downloading gabbarit EPG..."
+          echo "Downloading epg.one EPG..."
           curl -L --fail --retry 3 --retry-delay 5 \
             -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
-            -H "Accept: application/octet-stream,*/*" \
-            -H "Accept-Language: ru-RU,ru;q=0.9,en;q=0.8" \
-            -o epg/gabbarit.xml.gz \
-            "https://gabbarit.drm-play.com/epg_1.xml.gz"
-          ls -lh epg/gabbarit.xml.gz
+            -o epg/epgone.xml.gz \
+            "http://cdn.epg.one/epg.xml.gz" \
+          || curl -L --fail --retry 3 --retry-delay 5 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+            -o epg/epgone.xml.gz \
+            "https://cdn.epg.one/epg.xml.gz"
+          ls -lh epg/epgone.xml.gz
 
-      - name: Update channels.json (new channels enabled=true)
+      - name: Download stream4k EPG
         run: |
-          python3 scripts/update_channels_json.py .
-          wc -l epg/channels.json || true
+          echo "Downloading stream4k EPG..."
+          curl -L --fail --retry 3 --retry-delay 5 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+            -o epg/stream4k.xml.gz \
+            "http://epg.stream4k.biz:9080/public/epg.xml.gz"
+          ls -lh epg/stream4k.xml.gz
 
-      - name: Merge EPG (filter by channels.json enabled, 7 days → fallback 3)
+      - name: Update channels.json (preserve on/off; filter ids enabled)
         run: |
-          python3 scripts/merge_epg.py epg/1lot.xml.gz epg/gabbarit.xml.gz epg/merged.xml.gz epg/channels.json
+          python3 scripts/update_channels_json.py . --strict-filter
+          python3 -c "import json;d=json.load(open('epg/channels.json'));print('enabled',sum(1 for c in d['channels'] if c.get('enabled',True)),'total',len(d['channels']))"
+
+      - name: Merge EPG (1lot > epgone > stream4k, filter/registry, 7→3 days)
+        run: |
+          python3 scripts/merge_epg.py \
+            epg/merged.xml.gz \
+            epg/channels.json \
+            epg/channels-filter.txt \
+            epg/1lot.xml.gz \
+            epg/epgone.xml.gz \
+            epg/stream4k.xml.gz
           ls -lh epg/
           cat epg/merged.meta.txt || true
 
@@ -54,12 +71,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
           git add epg/ scripts/
-          
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update EPG + channels.json $(date -u +%Y-%m-%d)"
+            git commit -m "chore: update EPG 3-sources + filter $(date -u +%Y-%m-%d)"
             git push
           fi
