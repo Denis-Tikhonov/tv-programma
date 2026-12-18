@@ -1,5 +1,5 @@
 days=7
 channels=2335
-programmes=441209
-size_bytes=3010697
+programmes=428418
+size_bytes=2930493
 allow_ids=2335
