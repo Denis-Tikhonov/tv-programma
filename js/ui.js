@@ -74,16 +74,21 @@ const UI = {
     }
   },
 
-  renderSources(presets, savedSources, activeId) {
+  renderSources(presets, savedSources, activeId, formatPeriod) {
     const container = document.getElementById('sources-list');
     // presets first, then custom
     const customs = savedSources.filter(s => !s.isPreset && !presets.find(p => p.id === s.id));
     const all = [...presets, ...customs];
+    const fmtPeriod = formatPeriod || ((a, b) => (a && b ? a + ' – ' + b : ''));
 
     container.innerHTML = all.map(s => {
       const isActive = s.id === activeId;
       const loaded = s.loadedAt;
       const fresh = Utils.freshness(loaded);
+      const period = fmtPeriod(s.periodStart, s.periodEnd);
+      const periodLine = period
+        ? `<div class="source-period">Программа: ${Utils.escapeHtml(period)}</div>`
+        : '';
       const statusText = loaded
         ? `Загружено: ${Utils.formatDate(loaded)} · ${s.channelCount || 0} каналов`
         : 'Не загружен';
@@ -113,6 +118,7 @@ const UI = {
             <div>
               <div class="name">${Utils.escapeHtml(s.name)} ${renameBtn}</div>
               <div class="status">${statusText}</div>
+              ${periodLine}
               ${loaded ? `<div class="fresh"><span class="dot ${fresh.cls}"></span> ${fresh.text}</div>` : ''}
             </div>
             ${removeBtn}

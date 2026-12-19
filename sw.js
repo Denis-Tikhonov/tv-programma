@@ -1,4 +1,4 @@
-const CACHE = 'tv-programma-v1.6.0';
+const CACHE = 'tv-programma-v1.6.1';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then(keys =>
       Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    ).then(() => self.clients.claim()).then(() =>
+      self.clients.matchAll({ type: 'window' }).then(clients => {
+        clients.forEach(c => c.postMessage({ type: 'SW_UPDATED', cache: CACHE }));
+      })
+    )
   );
 });
 
@@ -29,17 +33,17 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
   // CRITICAL: do NOT intercept EPG archives at all.
-  // respondWith(fetch()) caused NS_BINDING_ABORTED / stream errors on large .gz files.
   if (
     url.pathname.includes('/epg/') ||
     url.pathname.endsWith('.xml.gz') ||
     url.pathname.endsWith('.xml') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname.endsWith('.meta.txt') ||
     url.search.includes('_t=')
   ) {
-    return; // browser handles the request directly
+    return;
   }
 
-  // Only same-origin app shell
   if (url.origin !== self.location.origin) {
     return;
   }

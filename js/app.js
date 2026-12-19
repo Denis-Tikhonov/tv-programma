@@ -1,28 +1,10 @@
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 
 const PRESET_SOURCES = [
   {
     id: 'preset-merged',
-    name: 'Основной (filter, 5 дней)',
+    name: 'Основной',
     url: './epg/merged.xml.gz',
-    isPreset: true
-  },
-  {
-    id: 'preset-1lot',
-    name: '1lot.tv (сырой)',
-    url: './epg/1lot.xml.gz',
-    isPreset: true
-  },
-  {
-    id: 'preset-epgone',
-    name: 'epg.one (сырой)',
-    url: './epg/epgone.xml.gz',
-    isPreset: true
-  },
-  {
-    id: 'preset-stream4k',
-    name: 'stream4k (сырой)',
-    url: './epg/stream4k.xml.gz',
     isPreset: true
   }
 ];
@@ -268,12 +250,25 @@ const App = {
 
   async renderSourcesList() {
     const saved = await DB.getSources();
+    let metaPeriod = null;
+    try {
+      const meta = await this.fetchMergedMeta();
+      if (meta.range_start || meta.range_end) {
+        metaPeriod = { periodStart: meta.range_start, periodEnd: meta.range_end };
+      }
+    } catch (_) {}
+
     const presets = PRESET_SOURCES.map(p => {
       const s = saved.find(x => x.id === p.id);
-      return s ? { ...p, ...s, url: p.url, isPreset: true } : { ...p };
+      const base = s ? { ...p, ...s, url: p.url, isPreset: true } : { ...p };
+      if (p.id === 'preset-merged' && metaPeriod) {
+        if (!base.periodStart) base.periodStart = metaPeriod.periodStart;
+        if (!base.periodEnd) base.periodEnd = metaPeriod.periodEnd;
+      }
+      return base;
     });
     const customs = saved.filter(s => !s.isPreset && !PRESET_SOURCES.find(p => p.id === s.id));
-    UI.renderSources(presets, customs, this.activeSourceId);
+    UI.renderSources(presets, customs, this.activeSourceId, (a, b) => this.formatPeriod(a, b));
     UI.updateStorageInfo();
   },
 
@@ -708,5 +703,19 @@ const App = {
 document.addEventListener('DOMContentLoaded', () => App.init());
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'SW_UPDATED') {
+        // activate already claims; controllerchange will reload
+      }
+    });
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.update().catch(() => {});
+      setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+    }).catch(() => {});
+  }

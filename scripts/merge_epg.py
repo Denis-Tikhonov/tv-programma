@@ -288,8 +288,12 @@ def main() -> None:
     groups_out.write_text(json.dumps(groups_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     meta = out.with_suffix(".meta.txt")
+    # range_end is exclusive in day_range; last inclusive calendar day = end - 1 day
+    last_day = (range_end - __import__("datetime").timedelta(days=1)).date().isoformat()
     meta.write_text(
         f"days={DAYS}\n"
+        f"range_start={range_start.date().isoformat()}\n"
+        f"range_end={last_day}\n"
         f"channels={len(out_channels)}\n"
         f"programmes={len(out_programmes)}\n"
         f"size_bytes={size}\n"

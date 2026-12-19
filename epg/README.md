@@ -1,16 +1,16 @@
-# EPG v1.6.0
+# EPG v1.6.1
 
-## Эталон
-`channels-filter.txt` — все строки (с id или только имя). Группы: строки `###`.
+## В репозитории
+
+- `channels-filter.txt` — эталон (вручную)
+- `merged.xml.gz` — итог для приложения
+- `merged.meta.txt` — в т.ч. `range_start`, `range_end`
+- `groups.json` — группы для UI
+
+Сырые `1lot` / `epgone` / `stream4k` **не хранятся** в git (только на runner при сборке).
 
 ## Сборка
+
 ```bash
 python3 scripts/merge_epg.py .
 ```
-- `merged.xml.gz` — каналы фильтра + передачи (5 дней)
-- `groups.json` — группы и состав для UI (для любого источника)
-
-## Сопоставление
-1. по tvg-id  
-2. иначе по нормализованному имени  
-3. иначе канал без программы (id из filter или `noid:…`)

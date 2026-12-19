@@ -53,11 +53,19 @@ jobs:
           ls -lh epg/
           cat epg/merged.meta.txt || true
 
+      - name: Remove raw EPG from workspace (not published)
+        run: |
+          rm -f epg/1lot.xml.gz epg/epgone.xml.gz epg/stream4k.xml.gz
+          # drop from git index if previously tracked
+          git rm -f --ignore-unmatch epg/1lot.xml.gz epg/epgone.xml.gz epg/stream4k.xml.gz epg/gabbarit.xml.gz || true
+          ls -lh epg/
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add epg/ scripts/
+          git add epg/channels-filter.txt epg/merged.xml.gz epg/merged.meta.txt epg/groups.json epg/README.md scripts/merge_epg.py || true
+          git add epg/ scripts/ || true
           git rm -f --ignore-unmatch epg/channels.json scripts/edit_channels.py scripts/update_channels_json.py || true
           if git diff --staged --quiet; then
             echo "No changes to commit"

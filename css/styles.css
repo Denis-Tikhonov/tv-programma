@@ -775,3 +775,9 @@ html, body {
 .groups-dropdown-item:last-child { border-bottom: none; }
 #groups-dropdown-overlay.hidden { display: none; }
 #groups-dropdown-overlay { z-index: 35; }
+
+.source-period {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
