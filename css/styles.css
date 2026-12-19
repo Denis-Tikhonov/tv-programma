@@ -739,3 +739,8 @@ html, body {
   width: 100%;
   justify-content: flex-start;
 }
+
+.days-fixed {
+  font-size: 13px;
+  color: var(--text2);
+}

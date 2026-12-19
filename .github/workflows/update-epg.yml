@@ -21,7 +21,6 @@ jobs:
 
       - name: Download 1lot.tv EPG
         run: |
-          echo "Downloading 1lot.tv EPG..."
           curl -L --fail --retry 3 --retry-delay 5 \
             -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
             -o epg/1lot.xml.gz \
@@ -30,7 +29,6 @@ jobs:
 
       - name: Download epg.one EPG
         run: |
-          echo "Downloading epg.one EPG..."
           curl -L --fail --retry 3 --retry-delay 5 \
             -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
             -o epg/epgone.xml.gz \
@@ -43,27 +41,15 @@ jobs:
 
       - name: Download stream4k EPG
         run: |
-          echo "Downloading stream4k EPG..."
           curl -L --fail --retry 3 --retry-delay 5 \
             -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
             -o epg/stream4k.xml.gz \
             "http://epg.stream4k.biz:9080/public/epg.xml.gz"
           ls -lh epg/stream4k.xml.gz
 
-      - name: Update channels.json (preserve on/off; filter ids enabled)
+      - name: Merge (filter only, 5 days)
         run: |
-          python3 scripts/update_channels_json.py . --strict-filter
-          python3 -c "import json;d=json.load(open('epg/channels.json'));print('enabled',sum(1 for c in d['channels'] if c.get('enabled',True)),'total',len(d['channels']))"
-
-      - name: Merge EPG (1lot > epgone > stream4k, filter/registry, 7→3 days)
-        run: |
-          python3 scripts/merge_epg.py \
-            epg/merged.xml.gz \
-            epg/channels.json \
-            epg/channels-filter.txt \
-            epg/1lot.xml.gz \
-            epg/epgone.xml.gz \
-            epg/stream4k.xml.gz
+          python3 scripts/merge_epg.py .
           ls -lh epg/
           cat epg/merged.meta.txt || true
 
@@ -72,9 +58,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add epg/ scripts/
+          # drop obsolete files if still tracked
+          git rm -f --ignore-unmatch epg/channels.json scripts/edit_channels.py scripts/update_channels_json.py || true
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update EPG 3-sources + filter $(date -u +%Y-%m-%d)"
+            git commit -m "chore: update EPG filter-only 5d $(date -u +%Y-%m-%d)"
             git push
           fi

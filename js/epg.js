@@ -1,5 +1,5 @@
 const EPG = {
-  async loadAndParse(url, days = 3, onProgress) {
+  async loadAndParse(url, days = 5, onProgress) {
     const report = (text, pct) => {
       if (onProgress) onProgress(text, pct);
     };
@@ -117,16 +117,9 @@ const EPG = {
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     let rangeStart, rangeEnd;
 
-    if (days === 1) {
-      rangeStart = startOfToday;
-      rangeEnd = startOfToday + 86400000;
-    } else if (days === 3) {
-      rangeStart = startOfToday - 86400000;
-      rangeEnd = startOfToday + 2 * 86400000;
-    } else {
-      rangeStart = startOfToday - 2 * 86400000;
-      rangeEnd = startOfToday + 5 * 86400000;
-    }
+    // Fixed 5 days: yesterday + today + 3 forward
+    rangeStart = startOfToday - 86400000;
+    rangeEnd = startOfToday + 4 * 86400000;
 
     const channels = [];
     const channelMap = new Map();

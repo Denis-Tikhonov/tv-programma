@@ -1,9 +1,9 @@
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 
 const PRESET_SOURCES = [
   {
     id: 'preset-merged',
-    name: 'Основной (1lot + epg.one + stream4k)',
+    name: 'Основной (filter, 5 дней)',
     url: './epg/merged.xml.gz',
     isPreset: true
   },
@@ -300,8 +300,7 @@ const App = {
       return;
     }
 
-    const daysEl = document.querySelector('input[name="days"]:checked');
-    const days = daysEl ? parseInt(daysEl.value, 10) : 3;
+    const days = 5;
 
     this.isLoading = true;
     UI.showLoading('Скачивание...', 0);
