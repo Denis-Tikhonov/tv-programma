@@ -1,6 +1,6 @@
 days=5
 channels=2334
-programmes=332127
-size_bytes=2292545
+programmes=326997
+size_bytes=2257206
 filter_ids=2338
 missing_in_epg=4
