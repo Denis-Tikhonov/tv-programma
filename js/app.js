@@ -1,4 +1,4 @@
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 
 const PRESET_SOURCES = [
   {
@@ -248,6 +248,32 @@ const App = {
     document.getElementById('rename-ok').onclick = () => this.saveRename();
   },
 
+
+  async fetchMergedMeta() {
+    const res = await fetch('./epg/merged.meta.txt?_t=' + Date.now());
+    if (!res.ok) throw new Error('meta');
+    const text = await res.text();
+    const out = {};
+    text.split('\n').forEach(line => {
+      const i = line.indexOf('=');
+      if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    });
+    return out;
+  },
+
+  formatPeriod(start, end) {
+    if (!start && !end) return '';
+    const fmt = (s) => {
+      if (!s) return '';
+      const p = String(s).slice(0, 10).split('-');
+      if (p.length !== 3) return String(s);
+      return p[2] + '.' + p[1] + '.' + p[0];
+    };
+    if (start && end) return fmt(start) + ' – ' + fmt(end);
+    if (end) return 'до ' + fmt(end);
+    return 'с ' + fmt(start);
+  },
+
   async renderSourcesList() {
     const saved = await DB.getSources();
     let metaPeriod = null;
@@ -326,6 +352,14 @@ const App = {
       const programmes = data.programmes;
       await DB.replaceSourceData(id, channels, programmes);
 
+      let periodStart = null;
+      let periodEnd = null;
+      try {
+        const meta = await this.fetchMergedMeta();
+        periodStart = meta.range_start || null;
+        periodEnd = meta.range_end || null;
+      } catch (_) {}
+
       const saved = {
         id,
         name: source.name,
@@ -334,7 +368,9 @@ const App = {
         loadedAt: Date.now(),
         channelCount: data.stats.channels,
         programmeCount: data.stats.programmes,
-        days
+        days,
+        periodStart,
+        periodEnd
       };
       await DB.saveSource(saved);
 
