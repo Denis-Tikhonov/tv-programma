@@ -12,6 +12,7 @@ const UI = {
     const titles = {
       home: 'ТВ программа',
       channels: 'Каналы',
+      groups: 'Группы',
       programmes: 'Программа',
       search: 'Глобальный поиск',
       sources: 'Источники EPG',
@@ -171,6 +172,33 @@ const UI = {
         </div>
       </div>
     `).join('');
+  },
+
+
+  renderGroupsList(groups) {
+    const list = document.getElementById('groups-list');
+    if (!list) return;
+    if (!groups || !groups.length) {
+      list.innerHTML = '<div class="empty-state"><p>Нет групп (загрузите EPG после обновления filter)</p></div>';
+      return;
+    }
+    list.innerHTML = groups.map(g =>
+      `<div class="list-item group-item" data-group="${Utils.escapeHtml(g.name)}">
+        <div class="name">${Utils.escapeHtml(g.name)}</div>
+      </div>`
+    ).join('');
+  },
+
+  renderGroupsDropdown(groups) {
+    const box = document.getElementById('groups-dropdown-list');
+    if (!box) return;
+    if (!groups || !groups.length) {
+      box.innerHTML = '<div class="groups-dropdown-item">Нет групп</div>';
+      return;
+    }
+    box.innerHTML = groups.map(g =>
+      `<div class="groups-dropdown-item" data-group="${Utils.escapeHtml(g.name)}">${Utils.escapeHtml(g.name)}</div>`
+    ).join('');
   },
 
   renderProgrammes(programmes, channelName) {

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.6.0';
 
 const PRESET_SOURCES = [
   {
@@ -37,6 +37,9 @@ const App = {
   isLoading: false,
   channelsReturnState: { favOnly: false, filter: '' },
   progCounts: new Map(),
+  groupsData: null, // { groups: [], channels: [] }
+  activeGroupName: null, // null = all channels
+
 
   async init() {
     document.getElementById('app-version').textContent = 'v' + APP_VERSION;
@@ -50,6 +53,7 @@ const App = {
     UI.fillUrlHistory(this.urlHistory);
     UI.renderSearchHistory(this.searchHistory);
     this.applyFontSize(localStorage.getItem('fontSize') || 'normal');
+    await this.loadGroupsData();
 
     if (this.activeSourceId) {
       this.channels = await DB.getChannels(this.activeSourceId);
@@ -79,6 +83,7 @@ const App = {
         const view = li.dataset.view;
         if (view === 'channels') {
           UI.favoritesOnly = false;
+          this.activeGroupName = null;
           this.showChannelsList();
         } else if (view === 'search') {
           UI.showView('search');
@@ -91,10 +96,9 @@ const App = {
       };
     });
 
-    document.getElementById('menu-favorites').onclick = () => {
+    document.getElementById('menu-groups').onclick = () => {
       UI.closeMenu();
-      UI.favoritesOnly = true;
-      this.showChannelsList();
+      this.showGroupsList();
     };
 
     document.getElementById('btn-font-size').onclick = () => {
@@ -114,15 +118,12 @@ const App = {
     };
 
     document.getElementById('btn-search').onclick = () => {
-      if (UI.currentView === 'channels') {
+      // Каналы (полный список, без группы): фильтр каналов
+      // Группы / каналы группы / прочее: глобальный поиск
+      if (UI.currentView === 'channels' && !this.activeGroupName) {
         const bar = document.getElementById('channels-toolbar');
         const hidden = bar.classList.toggle('hidden');
-        if (!hidden) {
-          const inp = document.getElementById('filter-channels');
-          inp.focus();
-        } else {
-          // keep filter text but user can clear; optional: don't clear
-        }
+        if (!hidden) document.getElementById('filter-channels').focus();
       } else {
         UI.showView('search');
         this.updateHeaderForView('search');
@@ -134,6 +135,22 @@ const App = {
       UI.favoritesOnly = !UI.favoritesOnly;
       this.updateHeaderFav();
       this.showChannelsList(false);
+    };
+
+    document.getElementById('btn-header-groups').onclick = () => {
+      this.toggleGroupsDropdown();
+    };
+    document.getElementById('groups-dropdown-overlay').onclick = () => this.closeGroupsDropdown();
+    document.getElementById('groups-dropdown').onclick = (e) => {
+      const item = e.target.closest('[data-group]');
+      if (!item) return;
+      this.closeGroupsDropdown();
+      this.openGroup(item.dataset.group);
+    };
+    document.getElementById('groups-list').onclick = (e) => {
+      const item = e.target.closest('[data-group]');
+      if (!item) return;
+      this.openGroup(item.dataset.group);
     };
 
     document.getElementById('filter-channels').oninput = Utils.debounce((e) => {
@@ -512,22 +529,110 @@ const App = {
 
   updateHeaderForView(view) {
     const fav = document.getElementById('btn-header-fav');
-    if (view === 'channels') {
+    const grp = document.getElementById('btn-header-groups');
+    const channelLike = (view === 'channels');
+    if (channelLike) {
       fav.classList.remove('hidden');
+      grp.classList.remove('hidden');
       this.updateHeaderFav();
     } else {
       fav.classList.add('hidden');
-      // hide channel filter when leaving channels
+      grp.classList.add('hidden');
       const bar = document.getElementById('channels-toolbar');
       if (bar) bar.classList.add('hidden');
+      this.closeGroupsDropdown();
     }
   },
 
+  async loadGroupsData() {
+    try {
+      const res = await fetch('./epg/groups.json?_t=' + Date.now());
+      if (!res.ok) throw new Error('no groups');
+      this.groupsData = await res.json();
+    } catch {
+      this.groupsData = { groups: [], channels: [] };
+    }
+  },
+
+  normName(s) {
+    return (s || '').toLowerCase().replace(/\b(hd|fhd|uhd|4k|orig|sd)\b/g, '').replace(/[^\wа-яёa-z0-9]+/gi, '');
+  },
+
+  channelIdsForGroup(groupName) {
+    if (!this.groupsData || !groupName) return null;
+    const ids = new Set();
+    const names = new Set();
+    for (const c of this.groupsData.channels || []) {
+      if (c.group !== groupName) continue;
+      if (c.id) ids.add(c.id);
+      if (c.name) names.add(this.normName(c.name));
+    }
+    return { ids, names };
+  },
+
+  filterChannelsByGroup(channels, groupName) {
+    if (!groupName) return channels;
+    const m = this.channelIdsForGroup(groupName);
+    if (!m) return channels;
+    return channels.filter(ch => {
+      if (m.ids.has(ch.id)) return true;
+      const nn = this.normName(ch.name);
+      return nn && m.names.has(nn);
+    });
+  },
+
+  showGroupsList() {
+    this.activeGroupName = null;
+    UI.favoritesOnly = false;
+    UI.showView('groups');
+    this.updateHeaderForView('groups');
+    const groups = (this.groupsData && this.groupsData.groups) || [];
+    UI.renderGroupsList(groups);
+  },
+
+  openGroup(groupName) {
+    this.activeGroupName = groupName;
+    UI.channelFilter = '';
+    const filterEl = document.getElementById('filter-channels');
+    if (filterEl) filterEl.value = '';
+    this.showChannelsList(true);
+  },
+
+  toggleGroupsDropdown() {
+    const dd = document.getElementById('groups-dropdown');
+    const ov = document.getElementById('groups-dropdown-overlay');
+    if (!dd) return;
+    const open = dd.classList.contains('hidden');
+    if (open) {
+      const groups = (this.groupsData && this.groupsData.groups) || [];
+      UI.renderGroupsDropdown(groups);
+      dd.classList.remove('hidden');
+      ov.classList.remove('hidden');
+    } else {
+      this.closeGroupsDropdown();
+    }
+  },
+
+  closeGroupsDropdown() {
+    document.getElementById('groups-dropdown')?.classList.add('hidden');
+    document.getElementById('groups-dropdown-overlay')?.classList.add('hidden');
+  },
+
   showChannelsList(switchView = true) {
-    if (switchView) UI.showView('channels');
+    if (switchView) {
+      const title = this.activeGroupName || null;
+      UI.showView('channels', title || undefined);
+    } else if (this.activeGroupName) {
+      document.getElementById('header-title').textContent = this.activeGroupName;
+    }
     this.updateHeaderForView('channels');
+    let list = this.channels;
+    if (this.activeGroupName) {
+      list = this.filterChannelsByGroup(this.channels, this.activeGroupName);
+    }
+    // full channels tab clears group when opened from menu
     UI.renderChannels(
-      this.channels,
+      list,
       this.favorites,
       UI.channelFilter,
       UI.favoritesOnly,

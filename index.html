@@ -18,6 +18,7 @@
       <h1 id="header-title">ТВ программа</h1>
       <div class="header-actions">
         <button id="btn-header-fav" class="btn-icon header-fav hidden" aria-label="Избранные">★</button>
+        <button id="btn-header-groups" class="btn-icon header-groups hidden" aria-label="Группы">▦</button>
         <button id="btn-search" class="btn-icon" aria-label="Поиск">🔍</button>
       </div>
     </header>
@@ -36,6 +37,10 @@
           <input type="text" id="filter-channels" placeholder="Фильтр каналов..." autocomplete="off">
         </div>
         <div id="channels-list" class="list"></div>
+      </div>
+
+      <div id="view-groups" class="view">
+        <div id="groups-list" class="list"></div>
       </div>
 
       <div id="view-programmes" class="view">
@@ -93,7 +98,7 @@
       </div>
       <ul>
         <li data-view="channels">Каналы</li>
-        <li id="menu-favorites">Избранное</li>
+        <li id="menu-groups">Группы</li>
         <li data-view="search">Что смотреть?</li>
         <li data-view="sources">Источники EPG</li>
       </ul>
@@ -108,6 +113,10 @@
       </div>
     </nav>
     <div id="menu-overlay" class="overlay"></div>
+    <div id="groups-dropdown" class="groups-dropdown hidden">
+      <div class="groups-dropdown-inner" id="groups-dropdown-list"></div>
+    </div>
+    <div id="groups-dropdown-overlay" class="overlay hidden"></div>
 
     <div id="toast" class="toast"></div>
 

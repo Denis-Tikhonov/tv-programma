@@ -744,3 +744,34 @@ html, body {
   font-size: 13px;
   color: var(--text2);
 }
+
+.header-groups.hidden,
+.header-fav.hidden { display: none !important; }
+.groups-dropdown {
+  position: fixed;
+  top: 52px;
+  right: 8px;
+  left: auto;
+  width: min(280px, calc(100vw - 16px));
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  z-index: 40;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.groups-dropdown.hidden { display: none; }
+.groups-dropdown-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 14px;
+}
+.groups-dropdown-item:active,
+.groups-dropdown-item:hover {
+  background: var(--bg3);
+}
+.groups-dropdown-item:last-child { border-bottom: none; }
+#groups-dropdown-overlay.hidden { display: none; }
+#groups-dropdown-overlay { z-index: 35; }

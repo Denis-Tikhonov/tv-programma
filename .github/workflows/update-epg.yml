@@ -47,7 +47,7 @@ jobs:
             "http://epg.stream4k.biz:9080/public/epg.xml.gz"
           ls -lh epg/stream4k.xml.gz
 
-      - name: Merge (filter only, 5 days)
+      - name: Merge filter-all + groups.json (5 days)
         run: |
           python3 scripts/merge_epg.py .
           ls -lh epg/
@@ -58,11 +58,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add epg/ scripts/
-          # drop obsolete files if still tracked
           git rm -f --ignore-unmatch epg/channels.json scripts/edit_channels.py scripts/update_channels_json.py || true
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update EPG filter-only 5d $(date -u +%Y-%m-%d)"
+            git commit -m "chore: update EPG+groups $(date -u +%Y-%m-%d)"
             git push
           fi
