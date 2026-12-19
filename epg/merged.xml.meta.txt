@@ -1,10 +1,12 @@
 days=5
+range_start=2026-12-18
+range_end=2026-12-22
 channels=3464
-programmes=443694
-size_bytes=19014081
+programmes=478060
+size_bytes=21168456
 filter_rows=3948
-matched_by_id=1874
+matched_by_id=1866
 matched_by_name=1582
-empty_epg=8
+empty_epg=16
 dup_skip=484
 groups=17
