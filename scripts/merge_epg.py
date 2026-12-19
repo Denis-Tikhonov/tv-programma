@@ -287,7 +287,7 @@ def main() -> None:
     }
     groups_out.write_text(json.dumps(groups_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    meta = out.with_suffix(".meta.txt")
+    meta = out.parent / "merged.meta.txt"  # NOT with_suffix(.gz) -> merged.xml.meta.txt
     # range_end is exclusive in day_range; last inclusive calendar day = end - 1 day
     last_day = (range_end - __import__("datetime").timedelta(days=1)).date().isoformat()
     meta.write_text(

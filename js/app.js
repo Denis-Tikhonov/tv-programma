@@ -1,4 +1,4 @@
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 
 const PRESET_SOURCES = [
   {
@@ -220,6 +220,16 @@ const App = {
     });
 
     document.getElementById('btn-add-source').onclick = () => this.addCustomSource();
+
+    const goSrc = document.getElementById('btn-go-sources');
+    if (goSrc) goSrc.onclick = () => {
+      UI.showView('sources');
+      this.updateHeaderForView('sources');
+      this.renderSourcesList();
+    };
+    const loadMain = document.getElementById('btn-load-main');
+    if (loadMain) loadMain.onclick = () => this.loadSource('preset-merged');
+
     document.getElementById('btn-clear-epg').onclick = () => this.clearEpg();
     document.getElementById('btn-clear-cache').onclick = () => this.clearCache();
 
@@ -250,9 +260,22 @@ const App = {
 
 
   async fetchMergedMeta() {
-    const res = await fetch('./epg/merged.meta.txt?_t=' + Date.now());
-    if (!res.ok) throw new Error('meta');
-    const text = await res.text();
+    const urls = [
+      './epg/merged.meta.txt?_t=' + Date.now(),
+      './epg/merged.xml.meta.txt?_t=' + Date.now()
+    ];
+    let text = null;
+    for (const u of urls) {
+      try {
+        const res = await fetch(u);
+        if (res.ok) {
+          text = await res.text();
+          if (text && !text.trim().startsWith('<!')) break;
+          text = null;
+        }
+      } catch (_) {}
+    }
+    if (!text) throw new Error('meta');
     const out = {};
     text.split('\n').forEach(line => {
       const i = line.indexOf('=');

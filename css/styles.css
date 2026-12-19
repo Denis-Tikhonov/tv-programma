@@ -781,3 +781,17 @@ html, body {
   color: var(--text2);
   margin-top: 2px;
 }
+
+.empty-state .empty-title {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.empty-state .empty-hint {
+  opacity: 0.75;
+  font-size: 0.9em;
+  margin: 0 0 20px;
+  max-width: 280px;
+  line-height: 1.4;
+}
+.empty-state .btn { min-width: 200px; }
