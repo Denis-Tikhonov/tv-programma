@@ -6834,92 +6834,92 @@
       "group": "Кино"
     },
     {
-      "id": "Z_Action",
+      "id": "8783",
       "name": "Z! Action HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Adventure",
+      "id": "8784",
       "name": "Z! Adventure HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Biography",
+      "id": "8821",
       "name": "Z! Biography HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Channel",
+      "id": "1113",
       "name": "Z! Channel HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Comedy",
+      "id": "1114",
       "name": "Z! Comedy HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Crime",
+      "id": "1115",
       "name": "Z! Crime HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Detective",
+      "id": "8785",
       "name": "Z! Detective HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Drama",
+      "id": "8786",
       "name": "Z! Drama HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Family",
+      "id": "8787",
       "name": "Z! Family HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Fantastic",
+      "id": "8788",
       "name": "Z! Fantastic HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Fantasy",
+      "id": "8789",
       "name": "Z! Fantasy HD",
       "group": "Кино"
     },
     {
-      "id": "Z_History",
+      "id": "8819",
       "name": "Z! History HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Horror",
+      "id": "1116",
       "name": "Z! Horror HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Military",
+      "id": "8820",
       "name": "Z! Military HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Russian",
+      "id": "8790",
       "name": "Z! Russian HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Serial",
+      "id": "5898",
       "name": "Z! Serial HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Sitcom",
+      "id": "5899",
       "name": "Z! Sitcom HD",
       "group": "Кино"
     },
     {
-      "id": "Z_Thriller",
+      "id": "8782",
       "name": "Z! Thriller HD",
       "group": "Кино"
     },
@@ -6974,7 +6974,7 @@
       "group": "Кино"
     },
     {
-      "id": "Z_Fun",
+      "id": "8791",
       "name": "Z!Fun HD",
       "group": "Кино"
     },
@@ -6999,7 +6999,7 @@
       "group": "Кино"
     },
     {
-      "id": "Z_Smile",
+      "id": "5900",
       "name": "Z!Smile HD",
       "group": "Кино"
     },
@@ -11094,7 +11094,7 @@
       "group": "Детские"
     },
     {
-      "id": "Z_Smile",
+      "id": "5900",
       "name": "Z! Smile HD",
       "group": "Детские"
     },
@@ -13144,12 +13144,12 @@
       "group": "Познавательные"
     },
     {
-      "id": "Z_Science",
+      "id": "8822",
       "name": "Z! Science HD",
       "group": "Познавательные"
     },
     {
-      "id": "Z_Travel",
+      "id": "6213",
       "name": "Z! Travel HD",
       "group": "Познавательные"
     },
@@ -19664,7 +19664,7 @@
       "group": "Разное"
     },
     {
-      "id": "Z_Fun",
+      "id": "8791",
       "name": "Z! Fun HD",
       "group": "Разное"
     },
