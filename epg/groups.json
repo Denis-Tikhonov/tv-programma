@@ -6524,7 +6524,7 @@
       "group": "Кино"
     },
     {
-      "id": "noid:viasatepicdrama",
+      "id": "2229",
       "name": "Viasat Epic Drama HD",
       "group": "Кино"
     },
@@ -9484,7 +9484,7 @@
       "group": "Спорт"
     },
     {
-      "id": "88012",
+      "id": "noid:vitalsportdrive",
       "name": "Vital Sport Drive",
       "group": "Спорт"
     },
@@ -12379,7 +12379,7 @@
       "group": "Музыка"
     },
     {
-      "id": "6012",
+      "id": "noid:радиошансон",
       "name": "Радио Шансон HD",
       "group": "Музыка"
     },
@@ -12429,7 +12429,7 @@
       "group": "Познавательные"
     },
     {
-      "id": "4659",
+      "id": "2550",
       "name": "8 канал orig",
       "group": "Познавательные"
     },
