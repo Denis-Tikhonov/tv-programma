@@ -1,9 +1,9 @@
 days=5
-range_start=2026-12-24
-range_end=2026-12-28
+range_start=2026-12-25
+range_end=2026-12-29
 channels=3442
-programmes=476824
-size_bytes=23335658
+programmes=461788
+size_bytes=22086835
 filter_rows=3948
 matched_by_id=1839
 matched_by_name=1582
