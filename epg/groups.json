@@ -1254,7 +1254,7 @@
       "group": "Кино"
     },
     {
-      "id": "box-premiere4k",
+      "id": "box-premiere-4k",
       "name": "BCU Premiere+ 4K HDR",
       "group": "Кино"
     },
@@ -12429,7 +12429,7 @@
       "group": "Познавательные"
     },
     {
-      "id": "2550",
+      "id": "4659",
       "name": "8 канал orig",
       "group": "Познавательные"
     },
@@ -13844,7 +13844,7 @@
       "group": "UHD / 4K"
     },
     {
-      "id": "box-premiere4k",
+      "id": "5561",
       "name": "BCU Premiere+ 4K HDR",
       "group": "UHD / 4K"
     },
@@ -16019,7 +16019,7 @@
       "group": "Baltic"
     },
     {
-      "id": "stv-pirma!",
+      "id": "stv-pirma",
       "name": "STV Pirma! HD",
       "group": "Baltic"
     },
