@@ -1034,7 +1034,7 @@
       "group": "Кино"
     },
     {
-      "id": "4748",
+      "id": "noid:bcuactionhdr",
       "name": "BCU Action HDR",
       "group": "Кино"
     },
@@ -1294,7 +1294,7 @@
       "group": "Кино"
     },
     {
-      "id": "4761",
+      "id": "noid:bcuromantichdr",
       "name": "BCU Romantic HDR",
       "group": "Кино"
     },
@@ -12524,7 +12524,7 @@
       "group": "Познавательные"
     },
     {
-      "id": "11350",
+      "id": "noid:bridgeэтно",
       "name": "Bridge Этно HD",
       "group": "Познавательные"
     },
@@ -19399,7 +19399,7 @@
       "group": "Взрослые / XXX"
     },
     {
-      "id": "russkaya-noch",
+      "id": "2015",
       "name": "Русская Ночь",
       "group": "Взрослые / XXX"
     },
